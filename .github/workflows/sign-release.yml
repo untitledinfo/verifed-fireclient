@@ -25,6 +25,17 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Verify installer before signing
+        shell: pwsh
+        run: |
+            $file = Get-Item -LiteralPath 'release/FireClient-Setup.exe'
+            $stream = $file.OpenRead()
+            try {
+              if ($file.Length -lt 1024 -or $stream.ReadByte() -ne 0x4D -or $stream.ReadByte() -ne 0x5A) { throw 'Installer is not an EXE; check Git LFS checkout.' }
+            } finally { $stream.Dispose() }
+            Write-Host "Installer bytes: $($file.Length)"
 
       - name: Select and validate release version
         id: ver
